@@ -1,50 +1,141 @@
-# Welcome to your Expo app 👋
+# MileageMate
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+MileageMate is a production-ready Expo Router app for tracking vehicle fuel refills completely offline. It stores entries in local SQLite, calculates mileage and cost-per-distance metrics, visualizes trends with charts, and persists preferences with Zustand + AsyncStorage.
 
-## Get started
+## Stack
 
-1. Install dependencies
+- Expo SDK 54
+- React Native + Expo Router
+- TypeScript
+- `expo-sqlite`
+- React Hook Form
+- Zod
+- Zustand
+- React Native Chart Kit
+- React Native Reanimated
+- AsyncStorage
 
-   ```bash
-   npm install
-   ```
+## Features
 
-2. Start the app
+- Dashboard with average mileage, monthly expense, total distance, cost per kilometer, and latest refill summary
+- Add and edit fuel entries with Zod validation
+- Odometer sequence protection against invalid readings
+- Auto-calculated total amount from liters and price per liter
+- Paginated fuel history with search, pull-to-refresh, and swipe edit/delete actions
+- Reports for mileage trend, monthly expense, and cost-per-distance
+- Settings for currency, distance units, theme mode, and JSON export
+- Offline-first local SQLite storage
 
-   ```bash
-   npx expo start
-   ```
+## Project Structure
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+src/
+|-- app/                    # Expo Router routes
+|   |-- (tabs)/             # Dashboard, History, Reports, Settings
+|   `-- entry/              # Add/Edit entry flows
+|-- components/             # Reusable UI, charts, forms, layout primitives
+|-- constants/              # App-wide constants
+|-- database/               # SQLite setup, migrations, seed data, repository layer
+|-- hooks/                  # Bootstrap + theming hooks
+|-- services/               # Business workflows and export logic
+|-- store/                  # Zustand stores
+|-- theme/                  # Navigation + design tokens
+|-- types/                  # Shared TypeScript models
+`-- utils/                  # Dates, formatters, calculations, validation
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+`src/app` is the Expo Router root and is enabled via `.env`:
 
-## Learn more
+```env
+EXPO_ROUTER_APP_ROOT=src/app
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Setup
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. Install dependencies:
 
-## Join the community
+```bash
+pnpm install
+```
 
-Join our community of developers creating universal apps.
+2. Start the app:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+pnpm start
+```
+
+3. Open it in Expo Go, an Android emulator, or a development build.
+
+## Useful Scripts
+
+```bash
+pnpm start
+pnpm android
+pnpm ios
+pnpm web
+pnpm lint
+pnpm typecheck
+```
+
+## Data Model
+
+SQLite table: `fuel_entries`
+
+- `id`
+- `date`
+- `odometer`
+- `liters`
+- `price_per_liter`
+- `total_amount`
+- `full_tank`
+- `notes`
+- `created_at`
+
+The app stores odometer values internally in kilometers. If the user selects miles in Settings, input and display values are converted at the edges so reports remain consistent.
+
+## Business Logic
+
+Core utility functions live in `src/utils/metrics.ts`:
+
+- `calculateMileage()`
+- `calculateCostPerKm()`
+- `monthlySummary()`
+- `averageMileage()`
+
+## Export
+
+Settings includes a JSON export action that:
+
+- reads the local SQLite entries
+- includes current app settings
+- writes a temporary JSON file
+- opens the native share sheet when available
+
+## EAS Android Build
+
+`eas.json` is already included with `development`, `preview`, and `production` profiles.
+
+Preview APK:
+
+```bash
+pnpm exec eas build -p android --profile preview
+```
+
+Production AAB:
+
+```bash
+pnpm exec eas build -p android --profile production
+```
+
+## Verification Completed
+
+These checks were run successfully in this workspace:
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm exec expo export --platform android --output-dir dist
+```
+
+The Android export completed successfully, which verifies the current router setup and Metro bundle for Android.
+# MilageMate
